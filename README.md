@@ -29,7 +29,3 @@ National Chung Cheng University, Taiwan
 
 [📖 View Project](https://github.com/你的帳號/Reddit-Climate-Change-Analysis)
 
-## 📫 Contact
-
-- Email：你的電子郵件
-- LinkedIn：你的 LinkedIn 網址

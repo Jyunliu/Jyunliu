@@ -35,7 +35,9 @@ National Chung Cheng University, Taiwan
 
 ![小麥在晨露草原讀書，右側是專注計時器，下方是五站遠征地圖](https://raw.githubusercontent.com/Jyunliu/Jyunliu/main/bunny-quest/preview.png)
 
-**快速體驗**　[下載遊戲](https://github.com/Jyunliu/Jyunliu/raw/refs/heads/main/bunny-quest/index.html) 後用瀏覽器開啟，按「試玩 10 秒冒險」即可體驗過關。試玩不會計入讀書紀錄。
+**[🎮 立即遊玩兔兔讀書遠征](https://bunny-quest-jyun.fleecylapel17.chatgpt.site)**
+
+免下載，開啟網頁後按「試玩 10 秒冒險」即可體驗過關。試玩不會計入讀書紀錄。
 
 - 可選 5、15、25 或 50 分鐘。以結束時間計算倒數，切換分頁後仍能接續。
 - 用 Canvas 繪製兔子、裝備與五種場景，支援手機與桌面版面。

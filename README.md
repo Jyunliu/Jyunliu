@@ -15,17 +15,6 @@ National Chung Cheng University, Taiwan
 
 - M.S. in Information Management｜就讀中
 
-## 🛠 Technical Skills
-
-| Category | Technologies |
-|---|---|
-| Programming Languages | Python, R, C |
-| Machine Learning | BERT, DBSCAN |
-| Natural Language Processing | Transformers, VADER, LIWC |
-| Data Processing | Pandas, NumPy |
-| Statistical Analysis | SPSS, R |
-| Statistical Modeling | OLS, Poisson, NB, ZINB |
-
 ## 📂 Featured Project
 
 ### Reddit Climate Change Analysis

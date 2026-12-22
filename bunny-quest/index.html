@@ -349,6 +349,89 @@
         margin-bottom: 12px;
       }
     }
+    .view {
+      aspect-ratio: 1.5;
+      flex: none;
+      min-height: 0;
+    }
+    #art {
+      object-fit: fill;
+    }
+    .grid {
+      grid-template-columns: 1.8fr 1fr;
+      align-items: start;
+    }
+    #speech {
+      padding: 12px 18px;
+      min-height: 72px;
+    }
+    .group {
+      display: flex;
+      gap: 6px;
+      margin: 8px 0 16px;
+    }
+    .group button {
+      flex: 1;
+      padding: 10px 0;
+    }
+    #clock {
+      margin: 0;
+      font-size: 65px;
+    }
+    #start {
+      width: 100%;
+    }
+    .pad {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 18px;
+    }
+    .pad button {
+      touch-action: none;
+      font-size: 20px;
+      padding: 6px 13px;
+    }
+    #wallet {
+      background: #ffe7a5;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-weight: bold;
+    }
+    progress {
+      width: 100%;
+      accent-color: #417354;
+    }
+    @media (max-width: 840px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .timer {
+        padding: 15px;
+      }
+      .group {
+        margin: 4px 0 10px;
+      }
+      #clock {
+        font-size: 44px;
+      }
+      #logo {
+        display: none;
+      }
+      #wallet {
+        font-size: 13px;
+        padding: 4px;
+      }
+      .pad {
+        margin: 7px;
+      }
+      .tag {
+        font-size: 11px;
+      }
+      #speech {
+        min-height: 50px;
+      }
+    }
   </style>
   <main>
     <header>
@@ -360,7 +443,8 @@
         </div>
       </nav>
       <nav>
-        <button id="bag">背包</button><button id="log">冒險日誌</button>
+        <span id="wallet"></span><button id="bag">衣櫃</button
+        ><button id="log">日誌</button>
       </nav>
     </header>
     <div class="grid">
@@ -369,40 +453,39 @@
           <canvas
             id="art"
             width="336"
-            height="196"
-            aria-label="白兔在湖畔讀書的像素動畫"
+            height="224"
+            aria-label="白兔在森林中走向木椅"
           ></canvas>
-          <div class="tag" id="place"></div>
+          <div class="tag" id="place">晨露森林</div>
         </div>
         <div id="speech">
           <b>小麥</b><span id="line" aria-live="polite"></span>
         </div>
+        <div class="pad">
+          <button aria-label="左">←</button><button aria-label="上">↑</button
+          ><button aria-label="下">↓</button><button aria-label="右">→</button
+          ><button id="sit">入座</button>
+        </div>
+        <br />
       </section>
       <section class="panel timer">
-        <label for="goal">這次想讀什麼？</label>
-        <input id="goal" maxlength="60" placeholder="例如：複習 C 語言遞迴" />
-        <div id="options">
-          <button>5 分鐘</button><button>15 分鐘</button><button>25 分鐘</button
-          ><button>50 分鐘</button>
+        <h2>森林讀書桌</h2>
+        <input id="goal" placeholder="這次想讀什麼？（選填）" maxlength="60" />
+        <label>桌上擺設</label>
+        <div id="items" class="group">
+          <button>咖啡</button><button>電腦</button><button>茶</button>
         </div>
-        <div id="clock">25:00</div>
+        <label>專注時間</label>
+        <div id="times" class="group">
+          <button>10 秒</button><button>20 秒</button><button>30 秒</button>
+        </div>
+        <div id="clock"></div>
         <div id="reward"></div>
-        <div class="row">
-          <button class="primary" id="start">▶　開始專注</button
-          ><button id="reset" aria-label="重設計時">↻</button>
-        </div>
-        <button id="demo">試玩 10 秒冒險 ›</button>
+        <button id="start" class="primary"></button>
+        <p style="margin-top: 22px" id="cost"></p>
+        <progress max="60" id="bar"></progress>
       </section>
     </div>
-    <section class="panel route">
-      <div class="row">
-        <h2>遠征地圖</h2>
-        <div class="stats">
-          <span id="level"></span><span id="xp"></span><span id="money"></span>
-        </div>
-      </div>
-      <div id="trail"></div>
-    </section>
     <p id="notice"></p>
   </main>
   <dialog id="modal">
@@ -412,14 +495,6 @@
   </dialog>
   <script>
     const $ = (id) => document.getElementById(id);
-    const names = ["晨露草原", "蜜糖森林", "橘光湖畔", "暮色山谷", "星月城堡"];
-    const palettes = [
-      ["#80cfea", "#ffedab", "#8ab6ba", "#528e85", "#98cf64", "#5fa151"],
-      ["#ade4d4", "#fff4b4", "#89bca2", "#447e68", "#c3d965", "#6ca648"],
-      ["#ffaf86", "#ffe2a1", "#c59291", "#875e72", "#efb75e", "#b66b49"],
-      ["#9886cb", "#fec2a6", "#997cae", "#604e87", "#9b95ba", "#675a90"],
-      ["#303567", "#958dd5", "#555696", "#383d72", "#7684b1", "#384877"],
-    ];
     let ctx = $("art").getContext("2d"),
       seed;
     const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -504,187 +579,6 @@
       box(10, -18, 1, 6, gold);
       ctx.restore();
     }
-    function icon(canvas, i) {
-      ctx = canvas.getContext("2d");
-      if (i < 0) {
-        ctx.scale(1.14, 1.14);
-        rabbit(32, 79, false, 1, true);
-      } else if (i === 0) {
-        for (let d of [-1, 1])
-          oval(12 + d * 4, 9, 5, 4, d < 0 ? "#6f9f46" : "#438657");
-        box(11, 10, 2, 10, "#43613d");
-      } else if (i === 1) {
-        box(9, 11, 6, 10, ink);
-        box(10, 11, 4, 9, white);
-        oval(12, 10, 9, 6, "#c95741");
-        box(7, 7, 3, 3, white);
-        box(15, 10, 3, 3, white);
-      } else if (i === 2) {
-        oval(12, 11, 6, 6, "#eda341");
-        for (let j = 0; j < 3; j++)
-          box(3 + j * 2, 15 + j * 3, 18 - j * 4, 2, "#4b9ba5");
-      } else if (i === 3) {
-        for (let j = 0; j < 14; j++)
-          box(
-            12 - j * 0.7,
-            5 + j,
-            1 + Math.floor(1.4 * j),
-            1,
-            j < 5 ? "#adc8da" : "#777098",
-          );
-      } else {
-        for (let j of [4, 10, 16]) box(j, j === 10 ? 4 : 8, 5, 13, "#756291");
-        box(10, 15, 5, 7, ink);
-        box(11, 2, 6, 3, pink);
-      }
-    }
-    icon($("logo"), -1);
-    names.forEach((n, i) => {
-      $("trail").insertAdjacentHTML(
-        "beforeend",
-        '<div class="stop"><div class="dot"><canvas width="24" height="24" style="width:30px"></canvas></div>' +
-          n +
-          "</div>",
-      );
-      icon($("trail").lastChild.querySelector("canvas"), i);
-    });
-    ctx = $("art").getContext("2d");
-    function landscape(stage, t) {
-      seed = 47;
-      let [sky, light, far, near, grass, shade] = palettes[stage];
-      let gradient = ctx.createLinearGradient(0, 0, 0, 112);
-      gradient.addColorStop(0, sky);
-      gradient.addColorStop(1, light);
-      box(0, 0, 336, 196, gradient);
-      oval(220, 46, 21, 21, light);
-      oval(220, 46, 18, 18, "#fff9ce");
-      if (stage >= 3)
-        for (let i = 0; i < 65; i++)
-          box(rand() * 336, rand() * 80, 1, 1, white);
-      for (let i = 0; i < 7; i++) {
-        let x = ((i * 103 + t * 2) % 440) - 50,
-          y = 10 + rand() * 48;
-        oval(x, y, 30, 3, "#fff7e3bc");
-        oval(x + 7, y - 4, 14, 6, "#fff7e3bc");
-        oval(x - 7, y - 5, 9, 10, "#fff7e3bc");
-      }
-      for (let j = 0; j < 2; j++)
-        for (let x = 0; x < 336; x += 3) {
-          let h = Math.round(
-            (j ? 87 : 68) +
-              Math.sin(x / 21 + j * 4) * 10 +
-              Math.sin(x / 9) * 4 +
-              rand() * 2,
-          );
-          box(x, h, 3, 110 - h, j ? near : far);
-        }
-      if (stage === 4)
-        for (let i of [-1, 0, 1]) {
-          let y = 48 + Math.abs(i) * 15,
-            x = 220 + 15 * i;
-          box(x, y, 14, 94 - y, "#41365b");
-          for (let k = 0; k < 14; k++)
-            box(
-              x + 7 - k * 0.65,
-              y - 14 + k,
-              1 + Math.floor(k * 1.3),
-              1,
-              "#914e75",
-            );
-          box(x + 5, y + 4, 3, 7, gold);
-        }
-      box(0, 104, 336, 43, stage < 2 ? "#66bdc4" : far);
-      for (let i = 0; i < 100; i++) {
-        let y = 105 + rand() * 39;
-        box(
-          (i % 3 ? rand() * 336 : 200 + rand() * 40) + Math.sin(t + i) * 3,
-          y,
-          Math.floor(rand() * 15) + 2,
-          1,
-          i % 3 ? "#ffffff68" : light,
-        );
-      }
-      for (let side of [-1, 1])
-        for (let i = 0; i < 14; i++) {
-          let x = 168 + side * (63 + i * 8),
-            y = 113 + rand() * 13,
-            h = 21 + i * 3 + rand() * 18;
-          box(x - 2, y - h, 4, h, "#405748");
-          for (let k = 0; k < 3; k++)
-            for (let a = 0; a < 14; a++)
-              box(
-                x - a - k * 2,
-                y - h + k * 10 + a * 2,
-                1 + a * 2 + k * 4,
-                2,
-                k === 2 ? "#23554c" : "#377363",
-              );
-        }
-      for (let x = 0; x < 336; x += 2) {
-        let y = Math.floor(128 + Math.sin(x * 0.033) * 5 + rand() * 4);
-        box(x, y, 2, 196 - y, shade);
-        box(x, y + 4, 2, 166 - y, grass);
-      }
-      for (let i = 0; i < 700; i++) {
-        let x = rand() * 336,
-          y = 136 + rand() * 61;
-        box(x, y, rand() * 4 + 1, 2, i % 3 ? "#294d3a38" : "#fffa9255");
-      }
-      for (let d of [-1, 1]) {
-        let x = 168 + 143 * d;
-        box(x - 12, 0, 26, 146, "#473c41");
-        box(x - 7, 0, 10, 145, "#79503c");
-        for (let i = 0; i < 26; i++) {
-          let a = rand() * 96,
-            b = rand() * 42 - 20 - a * 0.24;
-          let xx = 168 + d * (170 - a);
-          oval(xx, b, 25, 24, "#204b40");
-          oval(xx, b - 7, 23, 21, "#367154");
-          oval(xx, b - 15, 19, 18, "#66963e");
-        }
-        for (let i = 0; i < 20; i++) {
-          let xx = 168 + d * (110 + rand() * 62),
-            y = 130 + rand() * 24;
-          oval(xx, y, 18, 15, "#205642");
-          oval(xx, y - 7, 15, 10, "#458846");
-        }
-      }
-      for (let i = 0; i < 68; i++) {
-        let x = rand() * 336,
-          y = 143 + rand() * 56;
-        if (Math.abs(x - 168) < 40) continue;
-        box(x, y, 2, 6, "#365937");
-        oval(x, y, 3, 2, [white, "#ffd15d", "#ff9182"][i % 3]);
-        box(x - 1, y - 1, 2, 2, "#d17b34");
-      }
-      for (let x of [55, 74, 266, 280]) {
-        let y = x % 2 ? 168 : 177;
-        box(x - 3, y - 6, 7, 11, "#ffe2ae");
-        oval(x, y - 7, 9, 6, "#d8583a");
-        box(x - 5, y - 10, 3, 3, white);
-        box(x + 3, y - 8, 3, 3, white);
-      }
-      // Field pack and rolled blanket
-      oval(125, 164, 17, 4, "#34542c77");
-      box(111, 140, 27, 24, ink);
-      box(113, 142, 23, 20, "#b26538");
-      box(112, 143, 25, 9, "#ea994d");
-      box(121, 150, 7, 6, ink);
-      box(123, 151, 3, 3, gold);
-      box(108, 133, 32, 10, ink);
-      box(110, 135, 28, 6, "#86b3a1");
-      for (let x of [115, 130]) box(x, 134, 3, 9, "#774937");
-      rabbit(170, 165 + Math.round(Math.sin(t * 3)), t % 4 > 3.81, state.hat);
-      for (let i = 0; i < 16; i++) {
-        let x = rand() * 336 + Math.sin(t + i) * 6,
-          y = rand() * 140 + 20 + Math.cos(t + i) * 4;
-        box(x, y, 2, 2, "#fffcc0");
-        if (Math.sin(t * 3 + i) > 0.75) {
-          box(x - 2, y, 6, 1, white);
-          box(x, y - 2, 1, 6, white);
-        }
-      }
-    }
     const key = "bunny-quest-v1";
     let state = {
       minutes: 25,
@@ -723,74 +617,6 @@
       }
       $("modal").showModal();
     }
-    const stage = () => state.wins % 5;
-    let preview = false;
-    function draw() {
-      let r = state.run,
-        i = stage(),
-        m = state.minutes;
-      $("place").textContent = "0" + (i + 1) + "　" + names[i];
-      $("level").textContent =
-        "Lv. " + (1 + Math.floor(state.total / 50)) + "　小麥";
-      $("xp").textContent = (state.total % 50) + " / 50 EXP";
-      $("money").textContent = "金幣 " + state.coins;
-      $("line").textContent = r
-        ? r.end
-          ? "我陪你一起讀，下一站是" + names[(i + 1) % 5] + "！"
-          : "休息一下，準備好再繼續吧。"
-        : [
-            "陪我讀完一回合，就能穿過草原，抵達蜜糖森林！",
-            "樹葉沙沙響，讀完這一段就去湖邊野餐。",
-            "夕陽快落下了，再讀一回合就到山谷囉！",
-            "看見遠方的燈了嗎？再一站就到城堡了。",
-            "一起讀完最後一回合，收下星月勳章吧！",
-          ][i];
-      document
-        .querySelectorAll(".stop")
-        .forEach(
-          (s, j) =>
-            (s.className = "stop " + (j === i ? "here" : j < i ? "done" : "")),
-        );
-      [...$("options").children].forEach((b) => {
-        b.disabled = !!r;
-        b.className = parseInt(b.textContent) === m ? "selected" : "";
-      });
-      $("goal").disabled = !!r;
-      $("demo").disabled = !!r;
-      $("reset").disabled = !r;
-      $("reward").textContent = r?.demo
-        ? "體驗模式，進度不會寫入存檔"
-        : "完成獎勵　+" +
-          m +
-          " EXP　·　+" +
-          (m / 5 + (i === 4 ? 5 : 0)) +
-          " 金幣";
-      $("start").textContent = r
-        ? r.end
-          ? "Ⅱ　暫停"
-          : "▶　繼續專注"
-        : "▶　開始專注";
-      tick();
-    }
-    function left(r) {
-      return r.end ? Math.max(0, r.end - Date.now()) : r.remaining;
-    }
-    function tick() {
-      let r = state.run,
-        s = r ? Math.ceil(left(r) / 1000) : state.minutes * 60;
-      $("clock").textContent = [Math.floor(s / 60), s % 60]
-        .map((v) => String(v).padStart(2, "0"))
-        .join(":");
-      document.title =
-        (r ? $("clock").textContent + " ｜ " : "") + "兔兔讀書遠征";
-      if (r && !s) finish(r);
-    }
-    function begin(demo) {
-      let ms = demo ? 10000 : state.minutes * 60000;
-      state.run = { demo, end: Date.now() + ms, remaining: ms };
-      save();
-      draw();
-    }
     function celebrate() {
       if (still) return;
       for (let i = 0; i < 22; i++) {
@@ -811,96 +637,322 @@
         ).onfinish = () => petal.remove();
       }
     }
-    function finish(r) {
-      setTimeout(celebrate, 0);
-      const i = stage(),
-        m = state.minutes,
-        amount = m / 5 + (i === 4 ? 5 : 0);
-      state.run = null;
-      $("modal").close();
-      if (r.demo) {
-        preview = true;
-        save();
-        draw();
-        popup(
-          "試玩成功！",
-          "小麥走到了" +
-            names[(i + 1) % 5] +
-            "。正式完成一回合，就能永久前進一站並獲得金幣。\n\n試玩不計入讀書時間。",
-        );
-        $("modal").addEventListener("close", () => (preview = false), {
-          once: true,
-        });
-        return;
-      }
-      state.wins++;
-      state.total += m;
-      state.coins += amount;
-      state.history.unshift({
-        date: new Date().toLocaleString("zh-TW"),
-        goal: state.goal.trim() || "自由閱讀",
-        m,
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    ctx = $("logo").getContext("2d");
+    ctx.scale(1.14, 1.14);
+    rabbit(32, 79, false, 1, true);
+    ctx = $("art").getContext("2d");
+    let x = 110,
+      y = 170,
+      face = 1,
+      hop = 0;
+    if (!state.forest)
+      Object.assign(state, {
+        forest: true,
+        run: null,
+        seated: false,
+        item: -1,
+        seconds: 10,
       });
-      state.history = state.history.slice(0, 50);
-      save();
-      draw();
-      popup(
-        i === 4 ? "獲得星月勳章！" : "抵達" + names[stage()] + "！",
-        "專注 " +
-          m +
-          " 分鐘，獲得 " +
-          m +
-          " EXP 和 " +
-          amount +
-          " 枚金幣。" +
-          (state.total % 50 < m ? "\n小麥升級了！" : "") +
-          (i === 4 ? "\n完成一趟遠征，回到草原展開下一輪。" : ""),
-        [["查看背包", bag]],
-      );
+    const near = () => x >= 106 && x <= 230 && y >= 76 && y <= 155;
+    function tree(x, y) {
+      oval(x, y, 22, 6, "#335c4699");
+      box(x - 6, y - 34, 12, 34, ink);
+      box(x - 4, y - 27, 7, 26, "#8d5038");
+      for (let j = 0; j < 3; j++) {
+        let a = y - 23 - j * 13;
+        oval(x, a, 23 - j * 4, 15, "#184841");
+        oval(x, a - 4, 22 - j * 4, 13, "#2d7050");
+        oval(x - 4, a - 9, 15 - j * 3, 9, j === 2 ? "#86b94d" : "#549944");
+        for (let i = 0; i < 8; i++)
+          box(x + rand() * 22 - 13, a - 9 + rand() * 9, 3, 2, "#a3cd5a88");
+      }
     }
+    function plank(x, y, w, h) {
+      box(x, y, w, h, "#51372f");
+      box(x + 2, y + 2, w - 4, h - 4, "#ba6c39");
+      box(x + 2, y + 2, w - 4, 2, "#ffcf76");
+      box(x + 6, y + 5, w / 3, 1, "#91462c");
+    }
+    function hero(a, b, t) {
+      oval(a, b, 14, 4, "#31582e77");
+      ctx.save();
+      ctx.translate(a, b - (hop > performance.now() && !still ? 3 : 0));
+      ctx.scale(face * 0.57, 0.57);
+      if (state.hat === 3) {
+        oval(0, -14, 29, 14, ink);
+        oval(0, -14, 27, 12, "#594aa1");
+      }
+      rabbit(0, 0, t % 4 > 3.83, state.hat, true);
+      oval(0, -12, 16, 13, ink);
+      oval(0, -12, 14, 11, state.hat === 3 ? "#7760c4" : "#ee8552");
+      for (let d of [-1, 1]) {
+        oval(10 * d, -2, 7, 4, ink);
+        oval(10 * d, -2, 5, 3, white);
+        oval(14 * d, -15, 5, 5, white);
+      }
+      if (state.hat === 3) {
+        box(-14, -23, 29, 5, "#453678");
+        for (let [u, v] of [
+          [0, -17],
+          [13, -55],
+          [-22, -10],
+          [22, -10],
+        ]) {
+          box(u - 2, v - 6, 4, 12, gold);
+          box(u - 6, v - 2, 12, 4, gold);
+          box(u - 2, v - 2, 4, 4, white);
+        }
+      }
+      ctx.restore();
+    }
+    function paint() {
+      if (document.hidden) return;
+      let t = still ? 1 : performance.now() / 1000;
+      seed = 67;
+      box(0, 0, 336, 224, "#93c85f");
+      for (let i = 0; i < 130; i++)
+        oval(rand() * 336, rand() * 224, 15, 7, i % 2 ? "#abd867" : "#83bc5c");
+      for (let j = 125; j < 224; j += 2)
+        box(141 + Math.sin(j / 14) * 11, j, 54, 2, "#ecc784");
+      for (let i = 0; i < 950; i++)
+        box(
+          rand() * 336,
+          rand() * 224,
+          3,
+          2,
+          i % 2 ? "#fffdb343" : "#42733133",
+        );
+      for (let i = 0; i < 68; i++) {
+        let a = rand() * 336,
+          b = rand() * 200;
+        if (Math.abs(a - 168) < 65) continue;
+        box(a, b, 2, 6, "#437442");
+        oval(a, b, 3, 2, i % 2 ? "#fff7db" : "#ff8f81");
+        box(a, b - 1, 1, 2, gold);
+      }
+      for (let j = 0; j < 2; j++)
+        for (let i = 0; i < 12; i++)
+          tree(i * 32 + j * 12, 30 + j * 30 + rand() * 9);
+      for (let i = 0; i < 5; i++) {
+        tree(16 + (i % 2) * 13, 80 + 32 * i);
+        tree(320 - (i % 2) * 12, 80 + 32 * i);
+      }
+      for (let i of [55, 73, 262, 277]) {
+        let b = i % 3 ? 177 : 166;
+        box(i, b, 6, 8, white);
+        oval(i + 3, b, 8, 5, "#c94d39");
+        box(i, b - 3, 3, 3, white);
+      }
+      if (!state.seated && y < 95) hero(x, y, t);
+      for (let a of [152, 177]) plank(a, 80, 8, 38);
+      plank(151, 77, 35, 12);
+      plank(151, 91, 35, 11);
+      plank(149, 102, 39, 10);
+      if (state.seated) hero(168, 101, t);
+      oval(168, 135, 42, 6, "#34542c55");
+      for (let a of [133, 194]) plank(a, 115, 10, 22);
+      for (let j = 0; j < 3; j++) plank(127, 102 + j * 7, 82, 9);
+      if (state.item === 1) {
+        box(154, 92, 29, 19, ink);
+        box(156, 94, 25, 15, "#758da2");
+        box(151, 110, 35, 4, ink);
+        box(152, 110, 33, 2, "#a6cbd7");
+        box(167, 100, 4, 4, white);
+      } else if (state.item >= 0) {
+        oval(168, 112, 12, 3, ink);
+        oval(168, 111, 11, 3, white);
+        oval(176, 105, 5, 5, ink);
+        oval(176, 105, 3, 3, white);
+        box(160, 99, 16, 13, ink);
+        box(162, 100, 12, 10, state.item ? "#97d586" : white);
+        box(163, 100, 10, 3, state.item ? "#598f3e" : "#814739");
+        for (let i = 0; i < 3; i++)
+          box(168 + Math.sin(t * 3 + i) * 2, 94 - i * 4, 2, 3, "#ffffffbf");
+      }
+      if (!state.seated) {
+        if (y >= 95) hero(x, y, t);
+        for (let i = 0; i < 5; i++)
+          box(163 + i, 63 + i + Math.sin(t * 3) * 2, 11 - i * 2, 1, gold);
+      }
+      for (let i = 0; i < 15; i++)
+        box(
+          rand() * 320 + Math.cos(t + i) * 6,
+          rand() * 200 + Math.sin(t + i) * 7,
+          2,
+          2,
+          "#fffab8",
+        );
+    }
+    const rewards = { 10: 1, 20: 3, 30: 60 };
+    function render() {
+      let s = state,
+        r = s.run;
+      $("wallet").textContent = s.coins + " 金幣";
+      $("line").textContent = r
+        ? "專注中，讀完就能領取金幣。"
+        : s.seated
+          ? "坐好了！選一樣桌上擺設和時間，開始讀書。"
+          : near()
+            ? "按空白鍵或「入座」坐上木椅。"
+            : "用方向鍵走近黃色箭頭下的木椅，再按空白鍵入座。";
+      $("sit").disabled = !!r || (!near() && !s.seated);
+      $("sit").textContent = s.seated ? "離座" : "入座";
+      $("goal").disabled = !!r;
+      for (let id of ["items", "times"])
+        [...$(id).children].forEach((b, i) => {
+          b.disabled = !!r || !s.seated;
+          b.className = (
+            id === "items"
+              ? s.item === i
+              : s.seconds === parseInt(b.textContent)
+          )
+            ? "selected"
+            : "";
+        });
+      $("start").disabled = !s.seated || s.item < 0;
+      $("start").textContent = r
+        ? "取消本回合"
+        : !s.seated
+          ? "請先入座"
+          : s.item < 0
+            ? "請選擇擺設"
+            : "▶　開始讀書";
+      $("reward").textContent = "完成可得 " + rewards[s.seconds] + " 金幣";
+      $("bar").value = s.owned.includes(3) ? 60 : s.coins;
+      $("cost").textContent =
+        "星光斗篷套裝　" +
+        (s.owned.includes(3)
+          ? "已擁有"
+          : s.coins >= 60
+            ? "可到衣櫃購買"
+            : s.coins + " / 60 金幣");
+      tick();
+      paint();
+    }
+    function step(dx, dy) {
+      if (state.seated || $("modal").open) return;
+      let a = Math.max(58, Math.min(278, x + dx * 8)),
+        b = Math.max(70, Math.min(202, y + dy * 8));
+      if (a > 115 && a < 221 && b > 82 && b < 138) return;
+      x = a;
+      y = b;
+      face = dx || face;
+      hop = performance.now() + 90;
+      render();
+    }
+    const dirs = [
+      [-1, 0],
+      [0, -1],
+      [0, 1],
+      [1, 0],
+    ];
+    let repeat;
+    dirs.forEach((d, i) => {
+      let b = document.querySelector(".pad").children[i];
+      b.onpointerdown = (e) => {
+        b.setPointerCapture(e.pointerId);
+        step(...d);
+        clearInterval(repeat);
+        repeat = setInterval(() => step(...d), 105);
+      };
+      b.onlostpointercapture = () => clearInterval(repeat);
+      b.onclick = (e) => {
+        if (!e.detail) step(...d);
+      };
+    });
+    window.onkeydown = (e) => {
+      if ($("modal").open || e.target.tagName === "INPUT") return;
+      let i = ["ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"].indexOf(
+        e.key,
+      );
+      if (i >= 0) {
+        e.preventDefault();
+        step(...dirs[i]);
+      }
+      if (
+        e.code === "Space" &&
+        !e.repeat &&
+        (!e.target.matches("button") || e.target.closest(".pad"))
+      ) {
+        e.preventDefault();
+        $("sit").click();
+      }
+    };
+    $("sit").onclick = () => {
+      state.seated = !state.seated;
+      if (!state.seated) {
+        x = 166;
+        y = 146;
+      }
+      save();
+      render();
+    };
     $("goal").value = state.goal;
     $("goal").oninput = (e) => {
       state.goal = e.target.value;
       save();
     };
-    for (let b of $("options").children)
-      b.onclick = () => {
-        state.minutes = parseInt(b.textContent);
-        save();
-        draw();
-      };
-    $("start").onclick = () => {
-      let r = state.run;
-      if (!r) return begin(false);
-      if (r.end) {
-        r.remaining = left(r);
-        r.end = null;
-      } else r.end = Date.now() + r.remaining;
-      save();
-      draw();
-    };
-    $("demo").onclick = () => begin(true);
-    $("reset").onclick = () =>
-      popup("放棄這一回合？", "這次的專注時間不會記錄，之前的進度會保留。", [
-        [
-          "確定重設",
-          () => {
-            state.run = null;
+    for (let id of ["items", "times"])
+      [...$(id).children].forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            if (id === "items") state.item = i;
+            else state.seconds = parseInt(b.textContent);
             save();
-            draw();
-          },
-        ],
-      ]);
+            render();
+          }),
+      );
+    $("start").onclick = () => {
+      if (state.run)
+        return popup("取消讀書？", "本回合將不會獲得金幣。", [
+          [
+            "確定取消",
+            () => {
+              state.run = null;
+              save();
+              render();
+            },
+          ],
+        ]);
+      state.run = { end: Date.now() + state.seconds * 1000 };
+      save();
+      render();
+    };
+    function tick() {
+      let s = state,
+        n = s.run
+          ? Math.max(0, Math.ceil((s.run.end - Date.now()) / 1000))
+          : s.seconds;
+      $("clock").textContent = "00:" + String(n).padStart(2, "0");
+      if (n === 0) {
+        $("modal").close();
+        s.run = null;
+        let amount = rewards[s.seconds];
+        s.coins += amount;
+        s.history.unshift({
+          date: new Date().toLocaleString("zh-TW"),
+          goal: s.goal || "自由閱讀",
+          sec: s.seconds,
+          amount,
+        });
+        s.history = s.history.slice(0, 50);
+        save();
+        render();
+        popup(
+          "讀書完成！",
+          "專注 " + s.seconds + " 秒，獲得 " + amount + " 金幣。",
+          [["打開衣櫃", bag]],
+        );
+        celebrate();
+      }
+    }
     function bag() {
       popup(
-        "小麥的背包",
-        "金幣 " +
-          state.coins +
-          "　｜　星月勳章 " +
-          Math.floor(state.wins / 5) +
-          " 枚\n完成每 5 分鐘獲得 1 枚金幣，走完五站再加 5 枚。",
-        ["原味兔耳", "嫩芽髮夾", "星星王冠"].map((name, i) => {
-          let cost = [0, 1, 10][i],
+        "森林衣櫃",
+        "持有 " + state.coins + " 金幣。購買後可隨時換裝。",
+        ["原味兔耳", "嫩芽髮夾", "星星王冠", "星光斗篷套裝"].map((name, i) => {
+          let price = [0, 1, 10, 60][i],
             have = state.owned.includes(i);
           return [
             name +
@@ -909,17 +961,17 @@
                 ? "穿戴中"
                 : have
                   ? "換上"
-                  : cost + " 金幣購買並穿戴"),
+                  : price + " 金幣購買並穿戴"),
             () => {
               if (!have) {
-                state.coins -= cost;
+                state.coins -= price;
                 state.owned.push(i);
               }
               state.hat = i;
               save();
-              draw();
+              render();
             },
-            state.hat === i || (!have && state.coins < cost),
+            state.hat === i || (!have && state.coins < price),
           ];
         }),
       );
@@ -927,30 +979,20 @@
     $("bag").onclick = bag;
     $("log").onclick = () =>
       popup(
-        "冒險日誌",
-        "累計 " +
-          state.total +
-          " 分鐘　｜　完成 " +
-          state.wins +
-          " 回合\n每 50 EXP 升一級，每回合前進一站。\n\n" +
-          (state.history.length
-            ? "近期紀錄（最多 50 筆）\n" +
-              state.history
-                .map((a) => a.date + "\n" + a.goal + " · " + a.m + " 分鐘")
-                .join("\n\n")
-            : "完成第一回合後，這裡會記下你的讀書目標。"),
+        "讀書日誌",
+        state.history
+          .map(
+            (a) =>
+              a.date +
+              "\n" +
+              a.goal +
+              " · " +
+              (a.sec ? a.sec + " 秒　+" + a.amount + " 金幣" : a.m + " 分鐘"),
+          )
+          .join("\n\n") || "完成讀書後，這裡會記下你的成果。",
       );
-    draw();
-    setInterval(tick, 250);
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function paint() {
-      if (!document.hidden)
-        landscape(
-          (stage() + Number(preview)) % 5,
-          still ? 1 : performance.now() / 1000,
-        );
-    }
-    paint();
-    setInterval(paint, still ? 500 : 100);
+    render();
+    setInterval(tick, 150);
+    if (!still) setInterval(paint, 100);
   </script>
 </html>
